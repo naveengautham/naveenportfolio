@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import profilePhoto from "../assets/Naveen_uday.png";
+import profilePhoto from "../Assets/Naveen_uday.png";
 
 const NAV_LINKS = [
   { label: "About", href: "#about" },
