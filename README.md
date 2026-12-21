@@ -1,6 +1,10 @@
-# Avery Voss — Portfolio
+# Naveen Udayakumar — Portfolio
 
-Standalone recreation of the published Figma Sites design (originally built with Figma Make), as a plain Vite + React + Tailwind CSS v4 project with no Figma-platform dependencies.
+Personal portfolio built with Vite, React 19, TypeScript and Tailwind CSS v4.
+
+All content (experience, projects, certifications, skills, links) lives in
+[`src/data/portfolioData.ts`](src/data/portfolioData.ts). See
+[`PORTFOLIO_CONTENT_GUIDE.md`](PORTFOLIO_CONTENT_GUIDE.md) for how to update it.
 
 ## Run locally
 
@@ -9,11 +13,16 @@ npm install
 npm run dev
 ```
 
-## Build for production
+## Scripts
 
-```bash
-npm run build
-npm run preview
-```
+| Command | Purpose |
+|---|---|
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit and component tests (Vitest) |
 
-Output is a static `dist/` folder — deployable to any static host (Vercel, Netlify, GitHub Pages, S3, etc).
+## Deploy
+
+Deploys to Vercel as a static Vite site; `api/contact.ts` becomes a serverless function.
+Contact form settings are described in `.env.example` and the content guide.
