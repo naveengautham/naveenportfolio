@@ -1,49 +1,164 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+/* Fonts are loaded from index.html (preconnect + one stylesheet request). */
 @import 'tailwindcss';
 
 @theme {
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   --color-ink: #f0ece4;
   --color-ink-muted: #8a8478;
+  /* Softer than ink, brighter than ink-muted. Used for body paragraphs (about 9:1 on the ground colour). */
+  --color-ink-soft: #b4aea0;
   --color-ground: #0d0c0a;
   --color-ground-raised: #141310;
   --color-rule: #2a2824;
   --color-accent: #c8a96e;
 }
 
-html, body, #root {
-  height: 100%;
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-rule) var(--color-ground);
+  }
+
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: #c8a96e33;
+    color: var(--color-ink);
+  }
+
+  /* Anchor jumps land below the fixed header. */
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  /* One visible focus style for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
 }
 
-body {
-  background-color: #0d0c0a;
-  color: #f0ece4;
-  font-family: 'Inter', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
+@layer components {
+  .eyebrow {
+    @apply font-mono text-xs uppercase text-ink-muted;
+    letter-spacing: 0.15em;
+  }
+
+  .tag {
+    @apply inline-flex items-center border border-rule px-2.5 py-1 font-mono text-xs text-ink-soft;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-3 border px-6 py-2.5 font-mono text-xs uppercase transition-colors duration-200;
+    letter-spacing: 0.15em;
+  }
+
+  .btn-primary {
+    @apply border-accent text-accent hover:bg-accent hover:text-ground;
+  }
+
+  .btn-quiet {
+    @apply border-rule text-ink-soft hover:border-ink-muted hover:text-ink;
+  }
+
+  .btn-small {
+    @apply min-h-10 px-4 py-2;
+  }
+
+  .text-link {
+    @apply inline-flex min-h-8 items-center gap-2 font-mono text-xs uppercase text-ink-soft transition-colors duration-200 hover:text-accent;
+    letter-spacing: 0.12em;
+  }
+
+  .nav-link {
+    @apply font-mono text-xs uppercase text-ink-muted transition-colors duration-200 hover:text-ink;
+    letter-spacing: 0.15em;
+  }
+
+  .field-label {
+    @apply mb-2 block font-mono text-xs text-ink-soft;
+  }
+
+  .field {
+    @apply w-full border-0 border-b border-rule bg-transparent py-2.5 text-sm text-ink transition-colors duration-200 placeholder:text-ink-muted focus:border-accent focus:outline-none;
+  }
+
+  .field[aria-invalid='true'] {
+    border-bottom-color: #d98c7a;
+  }
 }
 
-::selection {
-  background-color: #c8a96e33;
-  color: #f0ece4;
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-::-webkit-scrollbar {
-  width: 0;
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
 }
 
-html {
-  scroll-behavior: smooth;
+/* Hero entrance: staggered with --d (milliseconds) */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+.hero-rise {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@media print {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Reduced motion: no entrance animation, no smooth scrolling, no pulsing. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
