@@ -56,7 +56,7 @@ export function CertificationsSection({
   const total = filter === ALL_CATEGORIES ? certifications.length : visible.length;
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-28">
+    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-32">
       <SectionHeading
         number={number}
         title={SECTION_TITLES.credentials}

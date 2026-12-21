@@ -15,7 +15,7 @@ interface AchievementListProps {
 
 export function AchievementList({ id, number, heading, description, items }: AchievementListProps) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-28">
+    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-32">
       <SectionHeading number={number} title={SECTION_TITLES.achievements} id={`${id}-title`} lines={heading} />
       <div className="grid gap-10 md:grid-cols-2 md:gap-16">
         <p className="max-w-md text-base leading-relaxed text-ink-soft">{description}</p>

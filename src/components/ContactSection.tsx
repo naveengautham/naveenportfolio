@@ -15,6 +15,8 @@ interface ContactSectionProps {
   availability: Availability;
   socialLinks: SocialLink[];
   resumeUrl?: string;
+  /** Enquiry type to preselect in the form. */
+  enquiryPreset?: { type: string; nonce: number };
 }
 
 export function ContactSection({
@@ -25,6 +27,7 @@ export function ContactSection({
   availability,
   socialLinks,
   resumeUrl,
+  enquiryPreset,
 }: ContactSectionProps) {
   type Row = { label: string; node: React.ReactNode };
   const rows: (Row | null)[] = [
@@ -62,7 +65,7 @@ export function ContactSection({
   const visibleRows = rows.filter((row): row is Row => row !== null);
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-28">
+    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-32">
       <SectionHeading number={number} title={SECTION_TITLES.contact} id={`${id}-title`} lines={contact.heading} />
 
       <div className="grid gap-12 md:grid-cols-12 md:gap-16">
@@ -98,7 +101,7 @@ export function ContactSection({
         </Reveal>
 
         <Reveal className="md:col-span-6 md:col-start-7" delay={100}>
-          <ContactForm enquiryTypes={contact.enquiryTypes} fallbackEmail={person.email} />
+          <ContactForm enquiryTypes={contact.enquiryTypes} fallbackEmail={person.email} preset={enquiryPreset} />
         </Reveal>
       </div>
     </section>

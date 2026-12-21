@@ -87,4 +87,89 @@ describe("portfolio content integrity", () => {
     for (const group of data.technicalSkills.groups)
       for (const skill of group.skills) expect(levels.has(skill.level)).toBe(true);
   });
+
+  it("provides the five Who am I chapters in order", () => {
+    expect(data.whoAmI.chapters.map((c) => c.title)).toEqual([
+      "My Journey",
+      "How I Work",
+      "Why AI",
+      "What I'm Building",
+      "Beyond Code",
+    ]);
+    expect(data.whoAmI.heading).toEqual(["The person", "behind the code."]);
+    for (const chapter of data.whoAmI.chapters) expect(chapter.paragraphs.length).toBeGreaterThan(0);
+  });
+
+  it("keeps the experience years dynamic in the story", () => {
+    const text = JSON.stringify(data.whoAmI).toLowerCase();
+    expect(text).toContain("{{experienceyears}}");
+    expect(text).not.toContain("seven years");
+  });
+
+  it("links the story only to projects that exist in the data", () => {
+    const ids = new Set(data.projects.items.map((p) => p.id));
+    const used = [...JSON.stringify([data.whoAmI, data.careerEvolution]).matchAll(/project:([\w-]+)/g)].map((m) => m[1]);
+    expect(used.length).toBeGreaterThan(0);
+    for (const id of used) expect(ids.has(id)).toBe(true);
+  });
+
+  it("does not disclose family names, financial amounts or medical details in the story", () => {
+    const story = JSON.stringify([data.whoAmI, data.projects.items]);
+    expect(story).not.toMatch(/[₹$€£]\s?\d/); // no currency amounts
+    expect(story).not.toMatch(/\b(lakh|crore)\b/i);
+    expect(story).not.toMatch(/\b(wife|son|daughter)\s+[A-Z][a-z]+/); // no named relatives
+    expect(story).not.toMatch(/\b\d+(\.\d+)?\s?(kg|cm)\b/i); // no growth measurements
+  });
+
+  it("has four principles, the eight career milestones and seven exploration areas", () => {
+    expect(data.engineeringPhilosophy.principles.map((p) => p.title)).toEqual([
+      "Understand",
+      "Simplify",
+      "Build",
+      "Improve",
+    ]);
+    expect(data.careerEvolution).toHaveLength(8);
+    expect(data.learningJourney.exploring?.items.map((i) => i.title)).toEqual([
+      "Google ADK",
+      "Model Context Protocol",
+      "Retrieval-Augmented Generation",
+      "LangGraph",
+      "Python",
+      "Kiro",
+      "CRM and ERP",
+    ]);
+  });
+
+  it("only references experience entries and years that exist", () => {
+    const ids = new Set(data.experience.map((e) => e.id));
+    for (const m of data.careerEvolution) {
+      if (m.experienceId) expect(ids.has(m.experienceId)).toBe(true);
+      expect(m.year === "Next" || /^\d{4}$/.test(m.year)).toBe(true);
+    }
+  });
+
+  it("keeps the milestone claims consistent with the credential records", () => {
+    const issued = (id: string) => data.certifications.items.find((c) => c.id === id)?.issued?.slice(0, 4);
+    expect(issued("google-generative-ai-leader")).toBe("2025");
+    expect(issued("github-copilot")).toBe("2025");
+    expect(issued("ai-generalist")).toBe("2026");
+    expect(issued("google-adk")).toBe("2026");
+  });
+
+  it("keeps existing project publication settings and does not invent challenges or lessons", () => {
+    const published = data.projects.items.filter((p) => p.published !== false).map((p) => p.id);
+    expect(published).toEqual(["navibloom", "rupeeleaf", "agentic-ai-projects"]);
+    for (const p of data.projects.items) {
+      expect(p.challenges).toBeUndefined();
+      expect(p.lessons).toBeUndefined();
+    }
+  });
+
+  it("defines both visitor cards with the requested actions", () => {
+    expect(data.visitorCards.map((c) => c.heading)).toEqual(["Looking for an engineer?", "Have a project in mind?"]);
+    expect(data.visitorCards[1].actions.find((a) => a.kind === "discuss")?.enquiryType).toBe(
+      "Freelance Website Development",
+    );
+    expect(data.contact.enquiryTypes).toContain("Freelance Website Development");
+  });
 });

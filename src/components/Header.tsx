@@ -22,6 +22,7 @@ export function Header({ initials, fullName, primary, more }: HeaderProps) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLLIElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const mobileId = useId();
   const moreId = useId();
 
@@ -42,6 +43,16 @@ export function Header({ initials, fullName, primary, more }: HeaderProps) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen, moreOpen]);
 
+  // While the full-height menu is open the page behind it does not scroll.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
+
   // Clicking outside the "More" menu closes it.
   useEffect(() => {
     if (!moreOpen) return;
@@ -52,12 +63,29 @@ export function Header({ initials, fullName, primary, more }: HeaderProps) {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [moreOpen]);
 
-  const linkClass = (sectionId: string) =>
-    `nav-link ${active === sectionId ? "text-accent" : ""}`;
+  // Keep Tab inside the open mobile menu: the menu button plus the menu links.
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key !== "Tab" || !menuOpen) return;
+    const stops = [menuButtonRef.current, ...Array.from(drawerRef.current?.querySelectorAll<HTMLElement>("a") ?? [])].filter(
+      (el): el is HTMLElement => Boolean(el),
+    );
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  const linkClass = (sectionId: string) => `nav-link ${active === sectionId ? "text-accent" : ""}`;
   const moreIsActive = more.some((item) => item.sectionId === active);
 
   return (
     <header
+      onKeyDown={onKeyDown}
       className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-500 ${
         scrolled || menuOpen
           ? "border-rule bg-ground/95 backdrop-blur"
@@ -71,7 +99,7 @@ export function Header({ initials, fullName, primary, more }: HeaderProps) {
         <a
           href="#top"
           aria-label={`${initials}, ${fullName}, back to top`}
-          className="font-mono text-sm uppercase text-accent"
+          className="font-mono text-sm uppercase text-accent transition-colors duration-200 hover:text-accent-bright"
           style={{ letterSpacing: "0.2em" }}
         >
           {initials}
@@ -83,7 +111,9 @@ export function Header({ initials, fullName, primary, more }: HeaderProps) {
             <li key={item.sectionId}>
               <a
                 href={`#${item.sectionId}`}
-                className={linkClass(item.sectionId)}
+                className={`${linkClass(item.sectionId)} relative block py-2 after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-300 ${
+                  active === item.sectionId ? "after:scale-x-100" : "hover:after:scale-x-100"
+                }`}
                 aria-current={active === item.sectionId ? "location" : undefined}
               >
                 {item.label}
@@ -95,7 +125,7 @@ export function Header({ initials, fullName, primary, more }: HeaderProps) {
               <button
                 ref={moreButtonRef}
                 type="button"
-                className={`nav-link inline-flex items-center gap-1.5 ${moreIsActive ? "text-accent" : ""}`}
+                className={`nav-link inline-flex items-center gap-1.5 py-2 ${moreIsActive ? "text-accent" : ""}`}
                 aria-expanded={moreOpen}
                 aria-controls={moreId}
                 onClick={() => setMoreOpen((open) => !open)}
@@ -133,37 +163,43 @@ export function Header({ initials, fullName, primary, more }: HeaderProps) {
         <button
           ref={menuButtonRef}
           type="button"
-          className="flex size-11 flex-col items-center justify-center gap-1.5 lg:hidden"
+          className="-mr-2 flex size-11 flex-col items-center justify-center gap-1.5 lg:hidden"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           aria-controls={mobileId}
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span
-            className={`block h-px w-5 bg-ink transition-transform duration-200 ${menuOpen ? "translate-y-[3.5px] rotate-45" : ""}`}
+            className={`block h-px w-6 bg-ink transition-transform duration-300 ${menuOpen ? "translate-y-[3.5px] rotate-45" : ""}`}
           />
           <span
-            className={`block h-px w-5 bg-ink transition-transform duration-200 ${menuOpen ? "-translate-y-[3.5px] -rotate-45" : ""}`}
+            className={`block h-px w-6 bg-ink transition-transform duration-300 ${menuOpen ? "-translate-y-[3.5px] -rotate-45" : ""}`}
           />
         </button>
       </nav>
 
-      {/* Mobile and tablet drawer */}
+      {/* Mobile and tablet: full-height menu with large numbered links */}
       <div
         id={mobileId}
+        ref={drawerRef}
         hidden={!menuOpen}
-        className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-rule px-6 pb-6 pt-2 lg:hidden"
+        className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto border-t border-rule bg-ground px-6 pb-12 pt-4 lg:hidden"
       >
         <ul>
-          {allItems.map((item) => (
-            <li key={item.sectionId} className="border-b border-rule/60 last:border-b-0">
+          {allItems.map((item, index) => (
+            <li key={item.sectionId} className="border-b border-rule">
               <a
                 href={`#${item.sectionId}`}
-                className={`${linkClass(item.sectionId)} block py-3.5`}
+                className={`flex min-h-16 items-baseline gap-5 py-4 transition-colors duration-200 hover:text-accent ${
+                  active === item.sectionId ? "text-accent" : "text-ink"
+                }`}
                 aria-current={active === item.sectionId ? "location" : undefined}
                 onClick={() => setMenuOpen(false)}
               >
-                {item.label}
+                <span className="font-mono text-xs text-accent" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="font-display text-3xl font-light">{item.label}</span>
               </a>
             </li>
           ))}

@@ -1,6 +1,7 @@
 import type { LearningItem, LearningJourney as LearningJourneyData, LearningStatus } from "../types/portfolio";
 import { SECTION_TITLES } from "../lib/sections";
 import { SectionHeading } from "./SectionHeading";
+import { CurrentlyExploring } from "./CurrentlyExploring";
 import { Reveal } from "./Reveal";
 
 const STATUS_LABELS: Record<LearningStatus, string> = {
@@ -58,7 +59,7 @@ interface LearningSectionProps {
 
 export function LearningSection({ id, number, data }: LearningSectionProps) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-28">
+    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-32">
       <SectionHeading
         number={number}
         title={SECTION_TITLES.learning}
@@ -66,6 +67,7 @@ export function LearningSection({ id, number, data }: LearningSectionProps) {
         lines={data.heading}
         description={data.description}
       />
+      {data.exploring && <CurrentlyExploring data={data.exploring} />}
       <Reveal>
         <div className="grid gap-12 md:grid-cols-2 md:gap-16">
           <LearningList title="Focus areas" items={data.focusAreas} />

@@ -48,11 +48,68 @@ export interface ProfessionalSummary {
   headline: string[];
   /** Hero introduction. Supports `{{experienceYears}}` and `{{organisationCount}}`. */
   intro: string;
-  about: {
-    /** Heading lines. The last line is rendered in italics. */
-    heading: string[];
-    paragraphs: string[];
-  };
+}
+
+/** A chapter of the first-person "Who I am" story. */
+export interface Chapter {
+  id: string;
+  title: string;
+  /**
+   * Paragraphs. May contain `{{experienceYears}}` and links written as
+   * `[[Label|project:<project id>]]` or `[[Label|section:<section id>]]`.
+   * A link whose target is not published is shown as plain text.
+   */
+  paragraphs: string[];
+}
+
+export interface WhoAmI {
+  /** Heading lines. The last line is rendered in italics. */
+  heading: string[];
+  chapters: Chapter[];
+}
+
+export interface PhilosophyPrinciple {
+  id: string;
+  title: string;
+  text: string;
+}
+
+export interface EngineeringPhilosophy {
+  heading: string;
+  principles: PhilosophyPrinciple[];
+}
+
+/**
+ * A milestone in the career timeline. Milestones are merged with `experience`
+ * into one timeline: set `experienceId` to show that company's card under the milestone.
+ * Order: newest first. `year` is a four-digit year or "Next".
+ */
+export interface EvolutionMilestone {
+  id: string;
+  year: string;
+  text: string;
+  experienceId?: string;
+}
+
+/** What an action in a visitor card does. */
+export type VisitorActionKind = "section" | "resume" | "discuss";
+
+export interface VisitorAction {
+  label: string;
+  kind: VisitorActionKind;
+  /** For kind "section": the section to scroll to. Hidden if that section is not shown. */
+  sectionId?: SectionId;
+  /** For kind "discuss": enquiry type to preselect in the contact form, when it exists. */
+  enquiryType?: string;
+  /** Styles the action as the main button of the card. */
+  primary?: boolean;
+}
+
+export interface VisitorCard {
+  id: string;
+  heading: string;
+  description: string;
+  actions: VisitorAction[];
 }
 
 export interface Availability {
@@ -123,9 +180,21 @@ export interface Project extends Publishable {
   projectType?: string;
   status?: ProjectStatus;
   description: string;
+  /** One-sentence problem shown on the project row. Falls back to `problem`. */
+  problemSummary?: string;
+  /** For learning projects: what you set out to learn. Shown instead of the problem. */
+  learningObjective?: string;
   problem?: string;
+  /** Why you built it. Only write what is true. */
+  motivation?: string;
   solution?: string;
+  /** What you personally did. */
+  contribution?: string;
   features?: string[];
+  /** Real technical challenges you faced. Leave out if you have none to share. */
+  challenges?: string[];
+  /** What you learned. Leave out if you have none to share. */
+  lessons?: string[];
   stack?: string[];
   /** AI services or models used, if any. */
   aiIntegration?: string[];
@@ -195,9 +264,22 @@ export interface LearningItem {
   status?: LearningStatus;
 }
 
+export interface ExploringItem {
+  title: string;
+  description: string;
+}
+
+/** Areas you are learning right now. Deliberately has no proficiency rating. */
+export interface CurrentlyExploring {
+  heading: string;
+  note?: string;
+  items: ExploringItem[];
+}
+
 export interface LearningJourney {
   heading: string[];
   description: string;
+  exploring?: CurrentlyExploring;
   focusAreas: LearningItem[];
   activities: LearningItem[];
 }
@@ -262,6 +344,8 @@ export interface SeoMetadata {
 export interface PortfolioData {
   personalInformation: PersonalInformation;
   professionalSummary: ProfessionalSummary;
+  whoAmI: WhoAmI;
+  engineeringPhilosophy: EngineeringPhilosophy;
   availability: Availability;
   navigation: Navigation;
   experience: ExperienceEntry[];
@@ -270,6 +354,8 @@ export interface PortfolioData {
     /** Supports `{{organisationCount}}`. */
     description?: string;
   };
+  /** Career milestones merged into the experience timeline. */
+  careerEvolution: EvolutionMilestone[];
   enterpriseWork: {
     heading: string[];
     description: string;
@@ -299,6 +385,7 @@ export interface PortfolioData {
   education: Education[];
   socialLinks: SocialLink[];
   services: Services;
+  visitorCards: VisitorCard[];
   contact: ContactConfig;
   resume: ResumeConfig;
   seoMetadata: SeoMetadata;

@@ -1,15 +1,17 @@
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { portfolioData as data } from "./data/portfolioData";
 import { useNow } from "./hooks/useNow";
 import { getInitials, getStats, getTokens, interpolate, publishedUnique } from "./lib/content";
 import { resolveResume } from "./lib/assets";
 import { buildNavigation, buildSections, type SectionMeta } from "./lib/sections";
+import { resolveVisitorCards } from "./lib/cta";
+import type { LinkTargets } from "./lib/richText";
 import type { SectionId } from "./types/portfolio";
 
 import { SkipLink } from "./components/SkipLink";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
-import { About } from "./components/About";
+import { WhoAmISection } from "./components/WhoAmISection";
 import { ExperienceTimeline } from "./components/ExperienceTimeline";
 import { EnterpriseWork } from "./components/EnterpriseWork";
 import { ProjectsSection } from "./components/ProjectsSection";
@@ -21,6 +23,8 @@ import { FreelanceServices } from "./components/FreelanceServices";
 import { ContactSection } from "./components/ContactSection";
 import { Footer } from "./components/Footer";
 import { BackToTop } from "./components/BackToTop";
+import { ScrollProgress } from "./components/ScrollProgress";
+import { VisitorCtas } from "./components/VisitorCtas";
 
 /**
  * Page composition only. All content comes from src/data/portfolioData.ts and every
@@ -44,15 +48,56 @@ export default function App() {
     [tokens],
   );
 
+  // Story text may link to published projects and to sections that are shown.
+  const targets = useMemo<LinkTargets>(
+    () => ({
+      projects: new Set(publishedUnique(data.projects.items).map((project) => project.id)),
+      sections: new Set(sections.map((section) => section.id)),
+    }),
+    [sections],
+  );
+  const chapters = useMemo(
+    () =>
+      data.whoAmI.chapters.map((chapter) => ({
+        ...chapter,
+        paragraphs: chapter.paragraphs.map((paragraph) => interpolate(paragraph, tokens)),
+      })),
+    [tokens],
+  );
+  const milestones = useMemo(
+    () => data.careerEvolution.map((m) => ({ ...m, text: interpolate(m.text, tokens) })),
+    [tokens],
+  );
+
+  // "Discuss a project" scrolls to the form and preselects an enquiry type.
+  const [enquiryPreset, setEnquiryPreset] = useState<{ type: string; nonce: number }>();
+  const discuss = useCallback((type: string | undefined) => {
+    if (type) setEnquiryPreset((current) => ({ type, nonce: (current?.nonce ?? 0) + 1 }));
+  }, []);
+  const freelanceType = "Freelance Website Development";
+
+  const visitorCards = useMemo(
+    () =>
+      resolveVisitorCards(data.visitorCards, {
+        sections: new Set(sections.map((section) => section.id)),
+        resumeUrl,
+        enquiryTypes: data.contact.enquiryTypes,
+      }),
+    [sections, resumeUrl],
+  );
+
   const render: Record<SectionId, (meta: SectionMeta) => React.ReactNode> = {
     about: ({ id, number }) => (
-      <About
+      <WhoAmISection
         id={id}
         number={number}
         person={person}
-        about={data.professionalSummary.about}
-        paragraphs={data.professionalSummary.about.paragraphs.map((p) => interpolate(p, tokens))}
+        heading={data.whoAmI.heading}
+        chapters={chapters}
+        targets={targets}
+        socialLinks={data.socialLinks}
         stats={stats}
+        philosophy={data.engineeringPhilosophy}
       />
     ),
     experience: ({ id, number }) => (
@@ -60,6 +105,8 @@ export default function App() {
         id={id}
         number={number}
         entries={data.experience}
+        milestones={milestones}
+        targets={targets}
         heading={data.experienceSection.heading}
         description={
           data.experienceSection.description
@@ -117,7 +164,14 @@ export default function App() {
         items={achievements}
       />
     ),
-    services: ({ id, number }) => <FreelanceServices id={id} number={number} data={data.services} />,
+    services: ({ id, number }) => (
+      <FreelanceServices
+        id={id}
+        number={number}
+        data={data.services}
+        onDiscuss={() => discuss(data.contact.enquiryTypes.includes(freelanceType) ? freelanceType : undefined)}
+      />
+    ),
     contact: ({ id, number }) => (
       <ContactSection
         id={id}
@@ -127,6 +181,7 @@ export default function App() {
         availability={data.availability}
         socialLinks={data.socialLinks}
         resumeUrl={resumeUrl}
+        enquiryPreset={enquiryPreset}
       />
     ),
   };
@@ -134,6 +189,7 @@ export default function App() {
   return (
     <div id="top" className="min-h-screen bg-ground">
       <SkipLink />
+      <ScrollProgress />
       <Header
         initials={getInitials(person.fullName)}
         fullName={person.fullName}
@@ -150,7 +206,10 @@ export default function App() {
           intro={interpolate(data.professionalSummary.intro, tokens)}
         />
         {sections.map((meta) => (
-          <div key={meta.id}>{render[meta.id](meta)}</div>
+          <div key={meta.id}>
+            {meta.id === "contact" && <VisitorCtas cards={visitorCards} onDiscuss={discuss} />}
+            {render[meta.id](meta)}
+          </div>
         ))}
       </main>
       <Footer

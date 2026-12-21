@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   buildMailtoLink,
   LIMITS,
@@ -14,6 +14,11 @@ interface ContactFormProps {
   fallbackEmail?: string;
   /** Server endpoint. Defaults to the Vercel function in /api/contact.ts. */
   endpoint?: string;
+  /**
+   * Preselects an enquiry type. A new `nonce` applies it again (for example when the
+   * same button is pressed twice). Ignored if the type is not one of `enquiryTypes`.
+   */
+  preset?: { type: string; nonce: number };
 }
 
 type Status =
@@ -30,7 +35,7 @@ const FIELD_ORDER: (keyof ContactValues)[] = ["name", "email", "enquiryType", "m
  * Success is only shown after the server confirms the message was sent. If the server
  * is unavailable or not configured, the visitor gets an honest error and a mailto link.
  */
-export function ContactForm({ enquiryTypes, fallbackEmail, endpoint = "/api/contact" }: ContactFormProps) {
+export function ContactForm({ enquiryTypes, fallbackEmail, endpoint = "/api/contact", preset }: ContactFormProps) {
   const uid = useId();
   const [values, setValues] = useState<ContactValues>(EMPTY);
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -38,6 +43,15 @@ export function ContactForm({ enquiryTypes, fallbackEmail, endpoint = "/api/cont
   const [honeypot, setHoneypot] = useState("");
   const startedAt = useRef(Date.now());
   const submitting = useRef(false); // blocks double submits before React re-renders
+
+  // Apply a preselected enquiry type (from the "Discuss a Project" button).
+  useEffect(() => {
+    if (!preset || !enquiryTypes.includes(preset.type)) return;
+    setValues((current) => ({ ...current, enquiryType: preset.type }));
+    setErrors((current) => ({ ...current, enquiryType: undefined }));
+    // Only the nonce signals a new request.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preset?.nonce]);
 
   const fieldId = (name: keyof ContactValues | "website") => `${uid}-${name}`;
   const errorId = (name: keyof ContactValues) => `${uid}-${name}-error`;

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Project } from "../types/portfolio";
 import {
   ALL_PROJECTS,
@@ -7,11 +7,12 @@ import {
   prepareProjects,
   type ProjectFilter,
 } from "../lib/projects";
+import { projectAnchorId } from "../lib/richText";
 import { resolveProjectScreenshot } from "../lib/assets";
 import { SECTION_TITLES } from "../lib/sections";
 import { SectionHeading } from "./SectionHeading";
 import { FilterBar } from "./FilterBar";
-import { ProjectCard } from "./ProjectCard";
+import { ProjectStory } from "./ProjectStory";
 import { Reveal } from "./Reveal";
 
 interface ProjectsSectionProps {
@@ -26,12 +27,26 @@ interface ProjectsSectionProps {
 
 export function ProjectsSection({ id, number, heading, description, items, assetFiles }: ProjectsSectionProps) {
   const [filter, setFilter] = useState<ProjectFilter>(ALL_PROJECTS);
+  const [openId, setOpenId] = useState<string | null>(null);
   const projects = useMemo(() => prepareProjects(items), [items]);
   const filters = useMemo(() => availableProjectFilters(projects), [projects]);
   const visible = filterProjects(projects, filter);
 
+  // A link such as #project-navibloom (from the story text) opens that case study.
+  useEffect(() => {
+    const openFromHash = () => {
+      const match = projects.find((project) => `#${projectAnchorId(project.id)}` === window.location.hash);
+      if (!match) return;
+      setFilter(ALL_PROJECTS); // make sure the project is not hidden by a category filter
+      setOpenId(match.id);
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, [projects]);
+
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-28">
+    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-32">
       <SectionHeading
         number={number}
         title={SECTION_TITLES.projects}
@@ -51,15 +66,21 @@ export function ProjectsSection({ id, number, heading, description, items, asset
         Showing {visible.length} of {projects.length} projects
       </p>
 
-      <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {visible.map((project) => (
+      <ol className="mt-10 border-b border-rule">
+        {visible.map((project, index) => (
           <li key={project.id}>
-            <Reveal className="h-full">
-              <ProjectCard project={project} screenshot={resolveProjectScreenshot(project.id, assetFiles)} />
+            <Reveal>
+              <ProjectStory
+                project={project}
+                index={index}
+                screenshot={resolveProjectScreenshot(project.id, assetFiles)}
+                open={openId === project.id}
+                onToggle={() => setOpenId(openId === project.id ? null : project.id)}
+              />
             </Reveal>
           </li>
         ))}
-      </ul>
+      </ol>
     </section>
   );
 }

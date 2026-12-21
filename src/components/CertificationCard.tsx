@@ -17,7 +17,7 @@ export function CertificationCard({ cert, assets, now, onPreview }: Certificatio
   const hasActions = Boolean(assets.file || cert.verifyUrl || cert.programmeUrl);
 
   return (
-    <article className="flex h-full flex-col border border-rule transition-colors duration-300 hover:bg-ground-raised focus-within:bg-ground-raised">
+    <article className="card-hover group flex h-full flex-col border border-rule">
       {assets.thumbnail ? (
         <div className="overflow-hidden border-b border-rule bg-ground-raised" style={{ aspectRatio: "16 / 10" }}>
           <img
@@ -33,7 +33,7 @@ export function CertificationCard({ cert, assets, now, onPreview }: Certificatio
       ) : (
         // No certificate image yet: show the issuer as typography instead of a placeholder picture.
         <div className="flex items-end border-b border-rule bg-ground-raised px-6 pb-4 pt-10" aria-hidden="true">
-          <span className="font-display text-2xl font-light italic text-accent">{cert.issuer}</span>
+          <span className="font-display text-2xl font-light italic text-accent transition-colors duration-300 group-hover:text-accent-bright">{cert.issuer}</span>
         </div>
       )}
 

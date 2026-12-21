@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Availability, PersonalInformation, ProfessionalSummary, SocialLink } from "../types/portfolio";
 import { ArrowRightIcon, DownloadIcon } from "./Icons";
 import { ExternalLink } from "./ExternalLink";
@@ -24,15 +25,15 @@ export function Hero({ person, summary, availability, socialLinks, resumeUrl, in
   return (
     <section
       aria-labelledby="hero-title"
-      className="mx-auto flex min-h-[88svh] max-w-6xl flex-col justify-end px-6 pb-16 pt-32 md:px-10 md:pb-20"
+      className="mx-auto flex min-h-[92svh] max-w-6xl flex-col justify-end px-6 pb-12 pt-32 md:px-10 md:pb-16"
     >
-      <p className="eyebrow hero-rise mb-6 text-accent" style={delay(0)}>
+      <p className="eyebrow hero-rise mb-7 text-accent" style={delay(0)}>
         {person.designation}
       </p>
 
       <h1
         id="hero-title"
-        className="hero-rise mb-8 font-display text-5xl font-light leading-none sm:text-6xl md:text-8xl lg:text-9xl"
+        className="hero-rise mb-10 font-display text-[clamp(3rem,13vw,11rem)] font-light leading-[0.92] tracking-tight"
         style={delay(100)}
       >
         {firstName}
@@ -45,28 +46,31 @@ export function Hero({ person, summary, availability, socialLinks, resumeUrl, in
         )}
       </h1>
 
-      {headline.length > 0 && (
-        <p
-          className="hero-rise mb-8 max-w-2xl font-display text-2xl font-light leading-snug md:text-3xl"
-          style={delay(200)}
-        >
-          {headline.map((line, index) => (
-            <span
-              key={line}
-              className={`block ${headline.length > 1 && index === headline.length - 1 ? "italic text-ink-soft" : ""}`}
+      <div className="grid items-end gap-10 md:grid-cols-12 md:gap-8">
+        <div className="md:col-span-7">
+          {headline.length > 0 && (
+            <p
+              className="hero-rise mb-7 max-w-2xl font-display text-2xl font-light leading-snug md:text-4xl"
+              style={delay(220)}
             >
-              {line}
-            </span>
-          ))}
-        </p>
-      )}
-
-      <div className="grid items-end gap-10 md:grid-cols-2">
-        <div className="hero-rise" style={delay(300)}>
-          <p className="max-w-lg text-base leading-relaxed text-ink-soft md:text-lg">{intro}</p>
+              {headline.map((line, index) => (
+                <Fragment key={line}>
+                  <span
+                    className={`block ${headline.length > 1 && index === headline.length - 1 ? "italic text-ink-soft" : ""}`}
+                  >
+                    {line}
+                  </span>
+                  {index < headline.length - 1 && " "}
+                </Fragment>
+              ))}
+            </p>
+          )}
+          <p className="hero-rise max-w-lg text-base leading-relaxed text-ink-soft md:text-lg" style={delay(320)}>
+            {intro}
+          </p>
           {availability.indicator && (
-            <p className="mt-6 inline-flex items-center gap-3 font-mono text-xs text-ink-soft">
-              <span className="relative flex size-2" aria-hidden="true">
+            <p className="hero-rise mt-8 inline-flex items-center gap-3 border border-rule px-3.5 py-2 font-mono text-xs text-ink-soft" style={delay(380)}>
+              <span className="relative flex size-2 shrink-0" aria-hidden="true">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
                 <span className="relative inline-flex size-2 rounded-full bg-accent" />
               </span>
@@ -75,10 +79,10 @@ export function Hero({ person, summary, availability, socialLinks, resumeUrl, in
           )}
         </div>
 
-        <div className="hero-rise flex flex-col gap-5 md:items-end" style={delay(400)}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:justify-end">
+        <div className="hero-rise flex flex-col gap-6 md:col-span-5 md:items-end" style={delay(420)}>
+          <div className="flex flex-col gap-3 sm:flex-row md:justify-end">
             <a href="#work" className="btn btn-primary">
-              View My Work
+              Explore My Work
               <ArrowRightIcon />
             </a>
             {resumeUrl && (
@@ -87,21 +91,35 @@ export function Hero({ person, summary, availability, socialLinks, resumeUrl, in
                 <DownloadIcon />
               </a>
             )}
-            <a href="#contact" className="btn btn-quiet">
-              Let&apos;s Connect
-            </a>
           </div>
-          {socialLinks.length > 0 && (
-            <ul className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Profiles">
-              {socialLinks.map((link) => (
-                <li key={link.url}>
-                  <ExternalLink href={link.url} className="text-link">
-                    {link.label}
-                  </ExternalLink>
-                </li>
-              ))}
-            </ul>
-          )}
+        </div>
+      </div>
+
+      {/* Hairline that draws itself in, with where I am and where to find me */}
+      <div className="mt-14 md:mt-20">
+        <div className="draw-line h-px bg-linear-to-r from-accent to-rule" aria-hidden="true" />
+        <div className="hero-rise mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3" style={delay(560)}>
+          <p className="font-mono text-xs text-ink-muted">
+            {person.location}
+            <span aria-hidden="true"> · </span>
+            <span className="sr-only">, </span>
+            {person.organisation}
+          </p>
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-1" aria-label="Profiles and contact">
+            {socialLinks.map((link) => (
+              <li key={link.url}>
+                <ExternalLink href={link.url} className="text-link">
+                  {link.label}
+                </ExternalLink>
+              </li>
+            ))}
+            <li>
+              <a href="#contact" className="text-link">
+                Let&apos;s Connect
+                <ArrowRightIcon />
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </section>

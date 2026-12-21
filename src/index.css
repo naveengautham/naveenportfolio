@@ -7,13 +7,17 @@
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   --color-ink: #f0ece4;
-  --color-ink-muted: #8a8478;
+  /* Slightly lighter than before: about 6.4:1 on the ground colour (was 5.3:1). */
+  --color-ink-muted: #968f82;
   /* Softer than ink, brighter than ink-muted. Used for body paragraphs (about 9:1 on the ground colour). */
   --color-ink-soft: #b4aea0;
   --color-ground: #0d0c0a;
   --color-ground-raised: #141310;
   --color-rule: #2a2824;
   --color-accent: #c8a96e;
+  /* Hover and emphasis gold. Deep gold is for hairlines and fills only, never small text. */
+  --color-accent-bright: #dcc590;
+  --color-accent-deep: #8f7647;
 }
 
 @layer base {
@@ -47,10 +51,36 @@
     scroll-margin-top: 5rem;
   }
 
+  /* Project rows have padding and a top rule: leave a little more room under the header. */
+  article[id^='project-'] {
+    scroll-margin-top: 6.5rem;
+  }
+
   /* One visible focus style for every interactive element. */
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
+  }
+
+  /*
+   * Fine grain over the whole page. A small tiled noise image, static (not animated),
+   * very faint, and ignored by pointer and assistive technology.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+  }
+
+  @media print {
+    body::before {
+      display: none;
+    }
   }
 }
 
@@ -67,6 +97,18 @@
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-3 border px-6 py-2.5 font-mono text-xs uppercase transition-colors duration-200;
     letter-spacing: 0.15em;
+  }
+
+  .btn svg {
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .btn:hover svg:last-child {
+    transform: translateX(3px);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
   }
 
   .btn-primary {
@@ -104,13 +146,152 @@
   }
 }
 
+/* Cards: a gold hairline draws across the top edge and the border warms up. */
+.card-hover {
+  position: relative;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.card-hover::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+
+.card-hover:hover,
+.card-hover:focus-within {
+  background-color: var(--color-ground-raised);
+  border-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-rule));
+}
+
+.card-hover:hover::before,
+.card-hover:focus-within::before {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .card-hover:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Engineering principles */
+.principle {
+  position: relative;
+  border-top: 1px solid var(--color-rule);
+  padding-top: 1.5rem;
+}
+
+.principle::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 1px;
+  width: 2.5rem;
+  background: var(--color-accent);
+  transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.principle:hover::before,
+.principle:focus-within::before {
+  width: 100%;
+}
+
+.principle .numeral {
+  display: inline-block;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 0.3s ease;
+}
+
+.principle:hover .numeral {
+  transform: translateY(-3px);
+  color: var(--color-accent-bright);
+}
+
+/* Chapter and case-study transitions */
+@keyframes chapter-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.chapter-in {
+  animation: chapter-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Height transition without JavaScript measuring: grid rows 0fr to 1fr. Hidden content is also not focusable. */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s linear 0.5s;
+}
+
+.collapse.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.collapse > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Hero hairline draws in from the left */
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.draw-line {
+  transform-origin: left;
+  animation: draw 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+}
+
+/* Timeline gold line follows scroll (value set by useScrollProgressVar) */
+.timeline-fill {
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+
+/* Top-of-page reading progress (value set by usePageProgressVar) */
+.scroll-progress {
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+
 /* Scroll reveal */
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(18px);
   transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .reveal.is-visible {
@@ -153,12 +334,18 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    /* Delayed entrance animations must not hold content back: show it at once. */
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
 
   .reveal {
     opacity: 1;
+    transform: none;
+  }
+
+  .card-hover:hover {
     transform: none;
   }
 }

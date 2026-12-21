@@ -149,4 +149,24 @@ describe("ContactForm", () => {
     await screen.findByText("Message sent");
     expect(localStorage.length).toBe(0);
   });
+
+  it("preselects the enquiry type from a preset, and applies a repeated request again", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<ContactForm enquiryTypes={TYPES} />);
+    const select = screen.getByLabelText("Enquiry type") as HTMLSelectElement;
+    expect(select.value).toBe("");
+
+    rerender(<ContactForm enquiryTypes={TYPES} preset={{ type: "Other", nonce: 1 }} />);
+    expect(select.value).toBe("Other");
+
+    await user.selectOptions(select, "Full-time Opportunity");
+    rerender(<ContactForm enquiryTypes={TYPES} preset={{ type: "Other", nonce: 2 }} />);
+    expect(select.value).toBe("Other");
+  });
+
+  it("ignores a preset that the form does not offer", () => {
+    const { rerender } = render(<ContactForm enquiryTypes={TYPES} />);
+    rerender(<ContactForm enquiryTypes={TYPES} preset={{ type: "Sales", nonce: 1 }} />);
+    expect((screen.getByLabelText("Enquiry type") as HTMLSelectElement).value).toBe("");
+  });
 });

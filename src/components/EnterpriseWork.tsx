@@ -18,7 +18,7 @@ interface EnterpriseWorkProps {
  */
 export function EnterpriseWork({ id, number, heading, description, items }: EnterpriseWorkProps) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-28">
+    <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-32">
       <SectionHeading
         number={number}
         title={SECTION_TITLES.work}
@@ -31,7 +31,7 @@ export function EnterpriseWork({ id, number, heading, description, items }: Ente
         {items.map((item, index) => (
           <li key={item.id} className="border-t border-rule">
             <Reveal>
-              <article className="grid gap-4 py-8 transition-colors duration-300 hover:bg-ground-raised focus-within:bg-ground-raised md:grid-cols-12 md:gap-8 md:px-4 md:py-10">
+              <article className="card-hover grid gap-4 py-8 md:grid-cols-12 md:gap-8 md:px-5 md:py-10">
                 <p className="font-mono text-xs text-accent md:col-span-1 md:pt-2">
                   {String(index + 1).padStart(2, "0")}
                 </p>

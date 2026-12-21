@@ -41,7 +41,7 @@ personalInformation: {
 ```
 
 To change the photo, put the new image in `/Assets` (WebP, about 768 px wide) and change `photo.file`.
-Hero text and the About paragraphs are in `professionalSummary`.
+Hero text is in `professionalSummary`; the "Who am I" story is in `whoAmI`.
 
 ## 2. Update your current designation
 
@@ -205,6 +205,78 @@ Edit `socialLinks`. They appear in the hero, contact section, footer and structu
 ```ts
 { label: "GitHub", url: "https://github.com/naveengautham", kind: "github" },
 ```
+
+## Story and editorial content
+
+### "Who am I" chapters (`whoAmI`)
+
+Five first-person chapters, shown as tabs on wider screens and an accordion on phones. Edit the
+text in `whoAmI.chapters`; add or remove a chapter by adding or removing an object. Chapters never
+rotate by themselves.
+
+```ts
+{ id: "journey", title: "My Journey", paragraphs: ["First paragraph (shown larger).", "Next paragraph…"] }
+```
+
+- `{{experienceYears}}` becomes the calculated number of years ("Over the past 7 years").
+- `[[NaviBloom|project:navibloom]]` links to that project's case study. If the project is unpublished,
+  it shows as plain text. `[[Services|section:services]]` links to a page section.
+- Keep family names, photographs, financial amounts and medical details out of this text.
+
+### Engineering principles (`engineeringPhilosophy`)
+
+Four principles under "Who am I". Edit `heading` and the `principles` list (title and one line each).
+
+### Career timeline (`careerEvolution`)
+
+One timeline combines milestones with your employment. Each milestone has a `year` (a four-digit year or
+`"Next"`) and a `text`. Add `experienceId` to show that company's card under the milestone:
+
+```ts
+{ id: "join-new-co", year: "2027", text: "Joined New Co.", experienceId: "new-co" }
+```
+
+Milestones are sorted newest first (`"Next"` on top); milestones with the same year keep file order.
+A company in `experience` that no milestone mentions still appears, at its start year. The Education block
+below the timeline comes from `education`.
+
+### Projects as case studies
+
+Each project row shows a one-sentence problem (`problemSummary`, or `learningObjective` for learning
+projects). **Read the case study** expands whatever else you provide:
+
+| Field | Shown as |
+|---|---|
+| `problem`, `motivation`, `solution`, `contribution` | The problem, My motivation, The solution, My contribution |
+| `features`, `stack`, `aiIntegration` | Key features, Technology, AI integration |
+| `challenges`, `lessons` | Technical challenges, Lessons learned |
+| `liveUrl`, `repoUrl`, `caseStudyUrl` | Live application, View GitHub, Full write-up |
+
+Blocks without data are not shown. Only write challenges and lessons that are true. A project with none of
+these fields has no case-study button. `https://your-site/#project-<id>` opens that case study directly.
+
+### Currently exploring (`learningJourney.exploring`)
+
+A list of `{ title, description }` shown above the learning lists, with a note that these are exploration
+areas and not proficiency claims. There are no ratings by design.
+
+### Visitor cards (`visitorCards`)
+
+Two cards above the contact section. Each action has a `kind`:
+
+- `"section"` with a `sectionId`: scrolls to that section; hidden if the section is not shown.
+- `"resume"`: downloads the resume; hidden until the resume file exists.
+- `"discuss"`: scrolls to the contact form and preselects `enquiryType` when it is one of
+  `contact.enquiryTypes`.
+
+A card with no available actions is not shown.
+
+### Design behaviour
+
+Animations are light CSS and respect the "reduce motion" setting: with it on, content appears at once, numbers
+show their final value, the portrait does not drift and smooth scrolling is off. Screen readers always get the
+final numbers. The grain texture, scroll progress line and large section numerals are decorative and hidden from
+assistive technology.
 
 ## 14. Run locally
 

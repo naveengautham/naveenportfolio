@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+import { Reveal } from "./Reveal";
 
 /** Numbered divider row: "01 ———— ABOUT". Keeps the original editorial style. */
 export function SectionLabel({ number, title }: { number: string; title: string }) {
@@ -11,44 +12,71 @@ export function SectionLabel({ number, title }: { number: string; title: string 
   );
 }
 
+/** Large decorative numeral. Faint on purpose and hidden from assistive technology. */
+export function SectionNumeral({ number }: { number: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute -top-6 right-0 select-none font-display text-[5.5rem] font-light italic leading-none text-accent/[0.16] sm:text-[7rem] md:-top-12 md:text-[11rem]"
+    >
+      {number}
+    </span>
+  );
+}
+
+interface SectionTitleProps {
+  id: string;
+  /** Heading lines. The last line is italic when there is more than one. */
+  lines: string[];
+  className?: string;
+}
+
+/** The `h2` of a section, in large editorial type. */
+export function SectionTitle({ id, lines, className = "" }: SectionTitleProps) {
+  return (
+    <h2
+      id={id}
+      className={`relative font-display text-[2.5rem] font-light leading-[1.05] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl ${className}`}
+    >
+      {lines.map((line, index) => (
+        <Fragment key={line}>
+          <span className={`block ${lines.length > 1 && index === lines.length - 1 ? "italic text-ink-soft" : ""}`}>
+            {line}
+          </span>
+          {/* A real space between the lines, so the heading reads and indexes as one sentence. */}
+          {index < lines.length - 1 && " "}
+        </Fragment>
+      ))}
+    </h2>
+  );
+}
+
 interface SectionHeadingProps {
   number: string;
   title: string;
-  /** Heading lines. The last line is italic when there is more than one. */
   lines: string[];
+  /** Id of the heading element (used for aria-labelledby on the section). */
   id: string;
   description?: ReactNode;
   className?: string;
 }
 
-/** Section divider plus an `h2`. `id` is the id of the heading element. */
-export function SectionHeading({
-  number,
-  title,
-  lines,
-  id,
-  description,
-  className = "",
-}: SectionHeadingProps) {
+/** Section divider, large numeral, `h2` and optional description. */
+export function SectionHeading({ number, title, lines, id, description, className = "" }: SectionHeadingProps) {
   return (
-    <header className={`mb-10 md:mb-14 ${className}`}>
+    <header className={`mb-12 md:mb-20 ${className}`}>
       <SectionLabel number={number} title={title} />
-      <h2
-        id={id}
-        className="font-display text-4xl font-light leading-tight md:text-5xl lg:text-6xl"
-      >
-        {lines.map((line, index) => (
-          <span
-            key={line}
-            className={`block ${lines.length > 1 && index === lines.length - 1 ? "italic text-ink-soft" : ""}`}
-          >
-            {line}
-          </span>
-        ))}
-      </h2>
-      {description && (
-        <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-soft">{description}</p>
-      )}
+      <Reveal>
+        <div className="relative">
+          <SectionNumeral number={number} />
+          <SectionTitle id={id} lines={lines} />
+        </div>
+        {description && (
+          <p className="relative mt-7 max-w-2xl text-base leading-relaxed text-ink-soft md:text-lg">
+            {description}
+          </p>
+        )}
+      </Reveal>
     </header>
   );
 }

@@ -14,6 +14,8 @@
  *   anything you have not confirmed.
  * - Text may contain {{experienceYears}} and {{organisationCount}}. They are replaced
  *   with values calculated from the dates below, so they never go out of date.
+ * - Story text (whoAmI, careerEvolution) may link to a project with
+ *   [[Label|project:<project id>]]. Unpublished targets become plain text.
  * - Adding assets (no code changes needed):
  *     public/certificates/<certification id>.pdf|png|jpg|jpeg|webp   certificate file
  *     public/certificates/<certification id>-thumb.webp|png|jpg      optional thumbnail
@@ -45,27 +47,94 @@ export const portfolioData: PortfolioData = {
   },
 
   // ---------------------------------------------------------------------------
-  // Hero and About copy
+  // Hero copy
   // ---------------------------------------------------------------------------
   professionalSummary: {
     headline: ["Building enterprise applications.", "Exploring the possibilities of AI."],
     intro:
-      "I bring {{experienceYears}}+ years of experience in React and JavaScript, building enterprise web applications and turning everyday problems into practical software solutions. My current focus is Generative AI, intelligent automation and AI-powered application development.",
-    about: {
-      heading: ["Engineering with experience.", "Building with curiosity."],
-      paragraphs: [
-        "I am a Senior Software Development Engineer at Accenture, based in Chennai, with over {{experienceYears}} years of experience in React, JavaScript and enterprise web application development.",
-        "My career began at Cognizant, followed by Tata Consultancy Services and Accenture. Throughout this journey, I have worked on building user interfaces, maintaining complex applications and improving software quality.",
-        "My professional experience includes micro-frontends, reusable components, financial application workflows, accessibility, application stabilisation and production support.",
-        "Alongside enterprise development, I am exploring how Generative AI, large language models and intelligent agents can simplify workflows and solve practical problems.",
-        "Several of my independent applications have grown from personal experiences, including managing family healthcare records, understanding income tax calculations and organising expenses.",
-        "I enjoy learning new technologies, experimenting with ideas and turning them into applications that people can use.",
-      ],
-    },
+      "With {{experienceYears}}+ years of experience in React and JavaScript, I build enterprise web applications and explore how artificial intelligence can solve everyday problems.",
+  },
+
+  // ---------------------------------------------------------------------------
+  // "Who am I": first-person story, shown as five chapters (tabs on desktop,
+  // an accordion on mobile). One string per paragraph.
+  //   {{experienceYears}}            replaced with the calculated years
+  //   [[NaviBloom|project:navibloom]] link to a project (plain text if it is not published)
+  //   [[Services|section:services]]   link to a page section
+  // Do not add family names, photographs, financial amounts or medical details.
+  // ---------------------------------------------------------------------------
+  whoAmI: {
+    heading: ["The person", "behind the code."],
+    chapters: [
+      {
+        id: "journey",
+        title: "My Journey",
+        paragraphs: [
+          "I'm Naveen Udayakumar, a Senior Software Development Engineer at Accenture, based in Chennai, India.",
+          "My journey into technology began with an engineering degree from Valliammai Engineering College. In 2019, I started my professional career at Cognizant, where I developed my foundation in JavaScript, React and modern web development.",
+          "My journey continued through Tata Consultancy Services and Accenture, giving me opportunities to work on enterprise applications, complex financial workflows and large-scale software development.",
+          "Over the past {{experienceYears}} years, I've grown from someone focused on writing code into an engineer who enjoys understanding problems, exploring possibilities and taking ownership of solutions.",
+        ],
+      },
+      {
+        id: "how-i-work",
+        title: "How I Work",
+        paragraphs: [
+          "I believe good engineering starts with understanding the problem.",
+          "Before implementing a solution, I spend time understanding the existing architecture, business requirements, dependencies and potential impact on users.",
+          "I value maintainable code, reusable components, accessibility and collaboration.",
+          "Whether I'm developing a new feature, investigating a production issue or reviewing an existing implementation, I aim to leave the application in a better state.",
+          "I also incorporate AI-powered development tools into my workflow to explore solutions, understand unfamiliar code and improve the way I approach engineering tasks.",
+        ],
+      },
+      {
+        id: "why-ai",
+        title: "Why AI",
+        paragraphs: [
+          "After several years in software development, I became curious about how artificial intelligence could change the way we build and use software.",
+          "What started with exploring AI-assisted coding tools gradually developed into an interest in Generative AI, large language models, intelligent agents and workflow automation.",
+          "I've been developing my knowledge through professional certifications, hands-on projects, technical workshops and independent experimentation.",
+          "My current goal is to combine my front-end engineering experience with AI development to build applications that can understand information, assist users and simplify complex tasks.",
+        ],
+      },
+      {
+        id: "building",
+        title: "What I'm Building",
+        paragraphs: [
+          "Some of my best project ideas have come from challenges I've experienced personally.",
+          "Becoming a father inspired me to create [[NaviBloom|project:navibloom]], an application designed to help parents organise their child's healthcare records, vaccinations and growth information.",
+          "Helping my father understand his pension income, fixed deposits and post office investments led me to develop [[RupeeLeaf|project:rupeeleaf]], an AI-powered income tax planner.",
+          "I've also been exploring expense management, invoice extraction, business dashboards and AI agents.",
+          "These projects give me an opportunity to take an idea through the entire development journey, from identifying a problem to designing, developing, testing and deploying a solution.",
+        ],
+      },
+      {
+        id: "beyond-code",
+        title: "Beyond Code",
+        paragraphs: [
+          "Outside my professional work, I'm a husband, a father and someone who enjoys learning how things work.",
+          "Family has become one of my biggest sources of motivation and has influenced several of the applications I build.",
+          "I enjoy exploring emerging technologies, learning about business processes and discovering how software can make everyday tasks easier.",
+          "I'm particularly interested in helping individuals and small businesses adopt technology through practical websites, applications and automation.",
+          "My long-term ambition is to grow as an engineer who can bring together software development, artificial intelligence and real-world business needs.",
+        ],
+      },
+    ],
+  },
+
+  // Four principles shown under "Who am I".
+  engineeringPhilosophy: {
+    heading: "How I approach engineering.",
+    principles: [
+      { id: "understand", title: "Understand", text: "Understand the business problem before writing code." },
+      { id: "simplify", title: "Simplify", text: "Break complex requirements into manageable solutions." },
+      { id: "build", title: "Build", text: "Create accessible, maintainable and reusable applications." },
+      { id: "improve", title: "Improve", text: "Continuously learn, evaluate and refine the solution." },
+    ],
   },
 
   availability: {
-    indicator: "Open to opportunities and freelance projects",
+    indicator: "Open to full-time opportunities and freelance projects.",
     openTo: [
       "Full-time AI-related opportunities",
       "Senior front-end engineering opportunities",
@@ -182,8 +251,47 @@ export const portfolioData: PortfolioData = {
   experienceSection: {
     heading: ["Professional", "experience."],
     description:
-      "{{organisationCount}} organisations across enterprise web development, newest first.",
+      "{{organisationCount}} organisations and a path from front-end engineering towards AI application development, newest first.",
   },
+
+  // ---------------------------------------------------------------------------
+  // Career evolution. Merged with `experience` into ONE timeline: a milestone with
+  // `experienceId` shows that company's card underneath. Milestones are sorted by
+  // `year` (newest first, "Next" on top); entries with the same year keep this order.
+  // Experience entries that no milestone mentions still appear, placed by start year.
+  // ---------------------------------------------------------------------------
+  careerEvolution: [
+    {
+      id: "next",
+      year: "Next",
+      text: "Continuing towards AI application engineering, intelligent agents and workflow automation.",
+    },
+    {
+      id: "independent-apps",
+      year: "2026",
+      text: "Developed independent applications including [[NaviBloom|project:navibloom]] and [[RupeeLeaf|project:rupeeleaf]].",
+    },
+    { id: "ai-credentials", year: "2026", text: "Completed AI Generalist and Google ADK credentials." },
+    {
+      id: "genai-copilot",
+      year: "2025",
+      text: "Completed Google Generative AI Leader and Microsoft GitHub Copilot certifications.",
+    },
+    { id: "join-accenture", year: "2022", text: "Joined Accenture.", experienceId: "accenture" },
+    {
+      id: "join-tcs",
+      year: "2021",
+      text: "Joined Tata Consultancy Services as a React Developer.",
+      experienceId: "tata-consultancy-services",
+    },
+    {
+      id: "start-cognizant",
+      year: "2019",
+      text: "Started my software development career at Cognizant.",
+      experienceId: "cognizant",
+    },
+    { id: "degree", year: "2018", text: "Completed Bachelor of Engineering." },
+  ],
 
   // ---------------------------------------------------------------------------
   // Enterprise work: areas of contribution. No client names, no screenshots.
@@ -251,7 +359,7 @@ export const portfolioData: PortfolioData = {
   // details, then remove that line (or set it to true).
   // ---------------------------------------------------------------------------
   projects: {
-    heading: ["From everyday problems", "to working applications."],
+    heading: ["Real problems.", "Practical solutions."],
     description:
       "A collection of independent applications, experiments and AI-powered solutions inspired by practical challenges.",
     items: [
@@ -265,10 +373,14 @@ export const portfolioData: PortfolioData = {
         featured: true,
         description:
           "A digital healthcare companion designed to help parents organise their child's healthcare records, vaccinations and growth information in one place.",
+        problemSummary: "Managing baby healthcare and vaccination records across multiple sources.",
         problem:
           "Managing vaccination schedules, medical documents and growth records across multiple sources can be challenging for new parents.",
+        motivation: "Becoming a father inspired me to build it.",
         solution:
           "Created a centralised application inspired by my personal experience as a father.",
+        contribution:
+          "Took the idea through the full journey: identifying the problem, then designing, developing, testing and deploying the solution.",
         features: [
           "Baby profile management",
           "Automatic age calculation",
@@ -291,10 +403,15 @@ export const portfolioData: PortfolioData = {
         featured: true,
         description:
           "An AI-powered application designed to simplify income tax planning for Indian individuals and families.",
+        problemSummary: "Understanding income tax across multiple sources of income and investments.",
         problem:
           "Calculating income tax across salary, pension income, fixed deposits and post office investment schemes can be difficult for individuals managing multiple income sources.",
+        motivation:
+          "Helping my father understand his pension income, fixed deposits and post office investments.",
         solution:
           "Created an application that brings income calculations, investment information and AI-assisted research together in one place.",
+        contribution:
+          "Took the idea through the full journey: identifying the problem, then designing, developing, testing and deploying the solution.",
         features: [
           "Salary income calculations",
           "Pension income calculations",
@@ -321,6 +438,7 @@ export const portfolioData: PortfolioData = {
         projectType: "Hands-on Learning Project",
         status: "learning-project",
         featured: true,
+        learningObjective: "Exploring collaboration between multiple AI agents.",
         description:
           "A collection of practical Generative AI and Agentic AI experiments exploring collaborative agents, conversational workflows and AI automation.",
         stack: [
@@ -342,6 +460,7 @@ export const portfolioData: PortfolioData = {
         published: false,
         title: "Business360",
         categories: ["Business Applications"],
+        problemSummary: "Monitoring different business departments from a single dashboard.",
         description:
           "Business dashboard for monitoring sales, operations, marketing, finance, manpower, efficiency and ROI.",
       },
@@ -350,6 +469,7 @@ export const portfolioData: PortfolioData = {
         published: false,
         title: "Expense Tracker",
         categories: ["Business Applications"],
+        problemSummary: "Manually entering receipt and invoice details.",
         description:
           "Expense management application supporting receipt processing, invoice extraction, expense categorisation and financial dashboards.",
       },
@@ -729,6 +849,19 @@ export const portfolioData: PortfolioData = {
     heading: ["Learning beyond", "the framework."],
     description:
       "My experience in enterprise development has encouraged me to explore how AI can support software engineering, automation and application development. I am building practical knowledge through certifications, hands-on labs and independent projects.",
+    exploring: {
+      heading: "Currently exploring.",
+      note: "These are learning and exploration areas, not claims of professional proficiency.",
+      items: [
+        { title: "Google ADK", description: "AI agent development" },
+        { title: "Model Context Protocol", description: "Connecting AI applications with external tools" },
+        { title: "Retrieval-Augmented Generation", description: "Knowledge-based AI applications" },
+        { title: "LangGraph", description: "Agent workflow orchestration" },
+        { title: "Python", description: "AI application development" },
+        { title: "Kiro", description: "AI-assisted software engineering" },
+        { title: "CRM and ERP", description: "Business application development" },
+      ],
+    },
     focusAreas: [
       { title: "Generative AI", status: "hands-on-practice" },
       { title: "Large Language Models", status: "hands-on-practice" },
@@ -849,6 +982,39 @@ export const portfolioData: PortfolioData = {
       },
     ],
   },
+
+  // Two cards shown before the contact section. An action is hidden when its target
+  // is not available (no resume file, section not shown, ...). "discuss" scrolls to the
+  // contact form and preselects `enquiryType` when that option exists in `contact.enquiryTypes`.
+  visitorCards: [
+    {
+      id: "hiring",
+      heading: "Looking for an engineer?",
+      description:
+        "Explore my professional experience, technical expertise and the applications I've built.",
+      actions: [
+        { label: "View Experience", kind: "section", sectionId: "experience", primary: true },
+        { label: "View Certifications", kind: "section", sectionId: "credentials" },
+        { label: "Download Resume", kind: "resume" },
+      ],
+    },
+    {
+      id: "projects",
+      heading: "Have a project in mind?",
+      description:
+        "Let's explore how a website, application or AI-powered solution could support your business.",
+      actions: [
+        { label: "Explore My Projects", kind: "section", sectionId: "projects" },
+        { label: "View Services", kind: "section", sectionId: "services" },
+        {
+          label: "Discuss a Project",
+          kind: "discuss",
+          enquiryType: "Freelance Website Development",
+          primary: true,
+        },
+      ],
+    },
+  ],
 
   contact: {
     heading: ["Let's build", "something useful."],

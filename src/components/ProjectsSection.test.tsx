@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ProjectsSection } from "./ProjectsSection";
 import { portfolioData } from "../data/portfolioData";
@@ -50,16 +50,36 @@ describe("ProjectsSection", () => {
   it("renders link buttons only for URLs that exist", () => {
     setup();
     const navibloom = within(card("NaviBloom"));
-    expect(navibloom.getByRole("link", { name: /Live demo/ })).toHaveAttribute("href", "https://navibloom.vercel.app");
+    expect(navibloom.getByRole("link", { name: /Live application/ })).toHaveAttribute(
+      "href",
+      "https://navibloom.vercel.app",
+    );
     expect(navibloom.queryByRole("link", { name: /GitHub/ })).not.toBeInTheDocument();
-    expect(navibloom.queryByRole("link", { name: /Case study/ })).not.toBeInTheDocument();
+    expect(navibloom.queryByRole("link", { name: /Full write-up/ })).not.toBeInTheDocument();
 
     const agentic = within(card("Agentic AI Projects"));
     expect(agentic.getByRole("link", { name: /View GitHub/ })).toHaveAttribute(
       "href",
       "https://github.com/naveengautham/Agentic_AI",
     );
-    expect(agentic.queryByRole("link", { name: /Live demo/ })).not.toBeInTheDocument();
+    expect(agentic.queryByRole("link", { name: /Live application/ })).not.toBeInTheDocument();
+  });
+
+  it("tells each project as a problem first", () => {
+    setup();
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Real problems.");
+    expect(within(card("NaviBloom")).getAllByText("The problem").length).toBeGreaterThan(0);
+    expect(
+      within(card("NaviBloom")).getByText("Managing baby healthcare and vaccination records across multiple sources."),
+    ).toBeInTheDocument();
+    expect(
+      within(card("RupeeLeaf")).getByText("Understanding income tax across multiple sources of income and investments."),
+    ).toBeInTheDocument();
+    // The learning project states a learning objective instead of a problem.
+    expect(within(card("Agentic AI Projects")).getByText("Learning objective")).toBeInTheDocument();
+    expect(
+      within(card("Agentic AI Projects")).getByText("Exploring collaboration between multiple AI agents."),
+    ).toBeInTheDocument();
   });
 
   it("shows status labels only when a status is set", () => {
@@ -81,16 +101,52 @@ describe("ProjectsSection", () => {
     expect(images[0]).toHaveAttribute("loading", "lazy");
   });
 
-  it("reveals problem, solution and features on demand", async () => {
+  it("expands a case study with a labelled toggle and keeps collapsed content inert", async () => {
     const user = userEvent.setup();
-    setup();
+    const { container } = setup();
     const navibloom = within(card("NaviBloom"));
-    const toggle = navibloom.getByRole("button", { name: /Problem, solution and features/ });
+    const toggle = navibloom.getByRole("button", { name: /Read the case study/ });
+    const panel = container.querySelector(`#${CSS.escape(toggle.getAttribute("aria-controls")!)}`)!;
+
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(navibloom.queryByText("Vaccination tracking")).not.toBeVisible();
+    expect(panel).toHaveAttribute("inert");
     await user.click(toggle);
-    expect(navibloom.getByText("Vaccination tracking")).toBeVisible();
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(panel).not.toHaveAttribute("inert");
+    expect(navibloom.getByRole("button", { name: /Close case study/ })).toBe(toggle);
+
+    // Blocks that exist for NaviBloom
+    for (const label of ["The problem", "My motivation", "The solution", "My contribution", "Key features"]) {
+      expect(within(panel as HTMLElement).getByText(label)).toBeInTheDocument();
+    }
+    expect(within(panel as HTMLElement).getByText("Vaccination tracking")).toBeInTheDocument();
+    // Blocks without data are not rendered: no invented challenges, lessons or technology.
+    for (const label of ["Technical challenges", "Lessons learned", "Technology"]) {
+      expect(within(panel as HTMLElement).queryByText(label)).not.toBeInTheDocument();
+    }
+  });
+
+  it("opens the case study named in the URL hash and clears a category filter", async () => {
+    const user = userEvent.setup();
+    window.location.hash = "";
+    setup();
+    await user.click(screen.getByRole("button", { name: "Finance" }));
+    expect(screen.queryByRole("heading", { name: "NaviBloom" })).not.toBeInTheDocument();
+
+    window.location.hash = "#project-navibloom";
+    await waitFor(() => expect(screen.getByRole("heading", { name: "NaviBloom" })).toBeInTheDocument());
+    expect(within(card("NaviBloom")).getByRole("button", { name: /Close case study/ })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    window.location.hash = "";
+  });
+
+  it("gives every project an anchor that story links can target", () => {
+    setup();
+    for (const id of ["navibloom", "rupeeleaf", "agentic-ai-projects"]) {
+      expect(document.getElementById(`project-${id}`)).not.toBeNull();
+    }
   });
 
   it("does not render a details toggle when a project has no details", () => {
